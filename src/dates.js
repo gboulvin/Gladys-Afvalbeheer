@@ -11,10 +11,25 @@ export const TIME_ZONE = 'Europe/Brussels';
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+// Intl formatters are built once and reused. Each one holds ICU memory outside
+// the JavaScript heap, which the garbage collector does not see: building one
+// per call (several per minute tick) grew the process by ~11 MiB an hour until
+// the container was OOM-killed (issue #17).
+const formatters = new Map();
+
+function formatter(key, locale, options) {
+  let found = formatters.get(key);
+  if (!found) {
+    found = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, found);
+  }
+  return found;
+}
+
 /** Local date and hour in TIME_ZONE: { date: 'YYYY-MM-DD', hour: 0-23 }. */
 export function localNow(now = new Date()) {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
+    formatter('local', 'en-CA', {
       timeZone: TIME_ZONE,
       year: 'numeric',
       month: '2-digit',
@@ -80,7 +95,7 @@ export function parseDate(value) {
 /** Long localized date: 'vendredi 16 octobre', 'Friday, October 16'. */
 export function formatDate(isoDate, language) {
   const [y, m, d] = isoDate.split('-').map(Number);
-  return new Intl.DateTimeFormat(language, {
+  return formatter(`long:${language}`, language, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -91,7 +106,7 @@ export function formatDate(isoDate, language) {
 /** Short localized date: 'ven. 16 oct.', 'Fri, Oct 16'. */
 export function formatShortDate(isoDate, language) {
   const [y, m, d] = isoDate.split('-').map(Number);
-  return new Intl.DateTimeFormat(language, {
+  return formatter(`short:${language}`, language, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

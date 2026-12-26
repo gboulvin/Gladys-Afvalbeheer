@@ -10,6 +10,12 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Memory leak: the memory of the integration grew by about 11 MiB an hour until
+  its container was stopped at the 256 MiB limit, about once a day (#17). The
+  date formatters are now built once instead of on every minute tick.
+
 ## [1.2.0] - 2026-10-27
 
 ### Added

@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, daysBetween, formatDate, localNow, parseDate } from '../src/dates.js';
+import {
+  addDays,
+  daysBetween,
+  formatDate,
+  formatShortDate,
+  localNow,
+  parseDate,
+} from '../src/dates.js';
 
 test('parseDate keeps the calendar day the provider wrote', () => {
   assert.equal(parseDate('2026-10-16'), '2026-10-16');
@@ -33,4 +40,21 @@ test('formatDate writes the date in the requested language', () => {
   assert.equal(formatDate('2026-10-16', 'en'), 'Friday, October 16');
   assert.match(formatDate('2026-10-16', 'de'), /Freitag/);
   assert.match(formatDate('2026-10-16', 'es'), /viernes/);
+});
+
+test('date formatters are built once, not on every call (issue #17)', (t) => {
+  // Each Intl formatter holds memory the garbage collector does not see:
+  // one per call grew the container until it was OOM-killed.
+  const Original = Intl.DateTimeFormat;
+  let built = 0;
+  t.mock.property(Intl, 'DateTimeFormat', function DateTimeFormat(...args) {
+    built += 1;
+    return new Original(...args);
+  });
+  for (let i = 0; i < 100; i += 1) {
+    localNow(new Date(Date.UTC(2026, 0, 1, i)));
+    formatDate('2026-10-16', 'es');
+    formatShortDate('2026-10-16', 'es');
+  }
+  assert.ok(built <= 3, `${built} formatters built for 300 calls`);
 });
