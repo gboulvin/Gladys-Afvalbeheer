@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-26
+
 ### Fixed
 
 - Memory leak: the memory of the integration grew by about 11 MiB an hour until
@@ -80,7 +82,8 @@ the notes of the version's GitHub Release.
 - English, French, German and Spanish everywhere (configuration, scenes,
   widgets, documentation); device names and scene texts also in Dutch.
 
-[Unreleased]: https://github.com/gboulvin/Gladys-Afvalbeheer/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/gboulvin/Gladys-Afvalbeheer/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/gboulvin/Gladys-Afvalbeheer/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/gboulvin/Gladys-Afvalbeheer/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gboulvin/Gladys-Afvalbeheer/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/gboulvin/Gladys-Afvalbeheer/compare/v1.0.1...v1.0.2
